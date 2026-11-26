@@ -1,0 +1,35 @@
+# Optional MySQL server. Start with:
+# docker compose -f docker-compose.yml -f docker-compose.mysql.yml up -d --build
+services:
+  web:
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bugboard
+      MYSQL_USER: bugboard
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+    secrets:
+      - mysql_password
+      - mysql_root_password
+    volumes:
+      - bugboard_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$(cat /run/secrets/mysql_root_password) mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks:
+      - backend
+secrets:
+  mysql_password:
+    file: ./deploy/secrets/mysql_password
+  mysql_root_password:
+    file: ./deploy/secrets/mysql_root_password
+volumes:
+  bugboard_mysql:

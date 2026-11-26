@@ -1,0 +1,16 @@
+/.env
+/.env.*
+!/.env.example
+/deploy/secrets/*
+!/deploy/secrets/.htaccess
+!/deploy/secrets/.gitkeep
+/storage/config.php
+/storage/site-logo.bin
+/storage/uploads/*
+!/storage/uploads/.htaccess
+!/storage/uploads/.keep
+*.log
+
+/storage/database/*
+!/storage/database/.htaccess
+!/storage/database/.keep

@@ -1,0 +1,45 @@
+# BugBoard v1.2 — SQLite by default. No SQL server required.
+# Use docker-compose.mysql.yml as an override only when selecting MySQL.
+name: bugboard
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      BUGBOARD_TRUST_PROXY: "1"
+      BUGBOARD_PUBLIC_HTTPS: ${BUGBOARD_PUBLIC_HTTPS:-0}
+    volumes:
+      - bugboard_storage:/var/www/html/storage
+    networks:
+      - frontend
+      - backend
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - bugboard_caddy_data:/data
+      - bugboard_caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - frontend
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  bugboard_storage:
+  bugboard_caddy_data:
+  bugboard_caddy_config:

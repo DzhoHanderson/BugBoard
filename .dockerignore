@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+deploy/secrets/*
+!deploy/secrets/.gitkeep
+storage/config.php
+storage/uploads/*
+!storage/uploads/.htaccess
+!storage/uploads/.keep
+storage/site-logo.bin
+*.zip
+*.log
+
+storage/database/*
+!storage/database/.htaccess
+!storage/database/.keep

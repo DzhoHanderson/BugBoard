@@ -1,0 +1,38 @@
+# Ubuntu 24.04: replace __DOMAIN__ with domain/IP and __PHP_VERSION__ with 8.3.
+# This config permits ONLY the public entrypoints and the assets directory.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __DOMAIN__;
+    root /var/www/bugboard;
+    index index.php;
+    client_max_body_size 310m;
+
+    location = / {
+        rewrite ^ /index.php last;
+    }
+
+    location = /index.php {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php__PHP_VERSION__-fpm.sock;
+    }
+
+    location = /install.php {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php__PHP_VERSION__-fpm.sock;
+    }
+
+    location ~ ^/(login|register|waiting|success|track|my|dashboard|reports|report|users|taxonomy|settings|logo|file|suggest|ideas|tasks|task|alerts)/?$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass unix:/run/php/php__PHP_VERSION__-fpm.sock;
+    }
+
+    location ^~ /assets/ {
+        try_files $uri =404;
+        expires 7d;
+        add_header X-Content-Type-Options nosniff always;
+    }
+
+    location / { return 404; }
+}

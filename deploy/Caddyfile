@@ -1,0 +1,10 @@
+# SITE_ADDRESS=:80 for IP-based HTTP testing; bugs.example.com for automatic HTTPS.
+{$SITE_ADDRESS} {
+    encode zstd gzip
+
+    # A strict allowlist: PHP entrypoints and static assets only.
+    @private not path / /index.php /install.php /assets/* /login /register /waiting /success /track /my /dashboard /reports /report /users /taxonomy /settings /logo /file /suggest /ideas /tasks /task /alerts
+    respond @private 404
+
+    reverse_proxy web:80
+}

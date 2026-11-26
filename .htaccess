@@ -1,0 +1,14 @@
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+# Files other than index.php/install.php and assets are not public.
+<FilesMatch "^(README\.md|Dockerfile|(?:docker-compose|compose[^/]*)\.(?:yml|yaml)|nginx-example\.conf|\.env(?:\..*)?|.*\.(?:sql|sqlite(?:-wal|-shm)?|db|log|bak|sh))$">
+Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(login|register|waiting|success|track|my|dashboard|reports|report|users|taxonomy|settings|logo|file|suggest|ideas|tasks|task|alerts)/?$ index.php [END,QSA]
+</IfModule>
